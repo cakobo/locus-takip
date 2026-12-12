@@ -867,6 +867,9 @@ a.btn{text-decoration:none}
 .ai-kart-alt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
 .ai-yakinda-not{font-size:14px;margin:0}
 .ai-av{background:var(--sel);font-size:20px}
+.ai-foto,.av.ai-foto,.av.buyuk.ai-foto{overflow:hidden;padding:0;border-radius:50%}
+.ai-foto svg{width:100%;height:100%;display:block}
+.ai-kart-bas .ai-foto{width:60px;height:60px}
 .av.buyuk.ai-av{font-size:28px}
 .ai-sec{width:auto;min-width:170px;margin:0;height:46px}
 .ai-metin{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
@@ -6431,6 +6434,101 @@ const AI_AGENTLAR = [ // sunucudaki AGENTLAR ile aynı olmalı (Yönetim ekranı
   { kod: 'yusuf', ad: 'Yusuf', uzmanlik: 'Özel Makine İmalatı', ikon: '🏭', aktif: false },
   { kod: 'ilkkan', ad: 'İlkkan', uzmanlik: 'Yazılım', ikon: '💻', aktif: false }
 ];
+// Locus AI agent portreleri (özgün çizim, inline SVG)
+const AI_FOTO = (() => {
+  const kafa = (t, ten, golge) => `
+    <rect x="43" y="58" width="14" height="16" rx="5" fill="${golge}"/>
+    <circle cx="33" cy="47" r="4.2" fill="${golge}"/><circle cx="67" cy="47" r="4.2" fill="${golge}"/>
+    <ellipse cx="50" cy="44" rx="17" ry="20" fill="${ten}"/>`;
+  const yuz = (o = {}) => `
+    <path d="M40.5 ${o.kas || 39.5} q3.5 -2 7 0M52.5 ${o.kas || 39.5} q3.5 -2 7 0" stroke="${o.kasRenk || '#3a2a20'}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="45" r="1.9" fill="#23201f"/><circle cx="56" cy="45" r="1.9" fill="#23201f"/>
+    <path d="M50 46 q-1.6 4.5 0.6 5.6" stroke="${o.burun || 'rgba(0,0,0,.22)'}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    ${o.agizYok ? '' : `<path d="M45.5 ${o.agizY || 55} q4.5 ${o.gulus || 3.2} 9 0" stroke="${o.dudak || '#8a3b32'}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`}`;
+  const govde = (renk, ek = '') => `<path d="M12 100 C12 80 28 71 50 71 C72 71 88 80 88 100 Z" fill="${renk}"/>${ek}`;
+  const yaka = (renk) => `<path d="M42 71 L50 82 L58 71" fill="none" stroke="${renk}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const svg = (arka, ic) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><rect width="100" height="100" fill="${arka}"/>${ic}</svg>`;
+
+  return {
+    // Ege – genel koordinatör: düzgün kısa saç, lacivert ceket ve kravat
+    ege: svg('#dbe7f5',
+      govde('#22345a', `<path d="M44 71 L50 79 L56 71 Z" fill="#fff"/><path d="M48.6 76 L51.4 76 L52.6 92 L50 95 L47.4 92 Z" fill="#b8332e"/><path d="M42 71 L50 84 L38 100 L30 100 Z M58 71 L50 84 L62 100 L70 100 Z" fill="#1a2846"/>`) +
+      kafa(0, '#f1c7a5', '#dcae8b') +
+      `<path d="M33 41 C31 25 41 19.5 51 19.5 C62 19.5 69.5 26 67.5 41 C66 32 61 28.5 53 28.5 C47 28.5 44 31 38 31 C35.5 33 34 36 33 41Z" fill="#5a3b26"/>` +
+      yuz({ kasRenk: '#4a3020' })),
+
+    // Aleyna – müşteri bulma: uzun dalgalı saç, küpe, turkuaz bluz
+    aleyna: svg('#f6e1e6',
+      `<path d="M29 46 C26 22 40 16.5 50.5 16.5 C63 16.5 75 24 71 47 C72 58 75 66 73 76 C63 80 37 80 27 76 C25 66 28 58 29 46Z" fill="#3b2417"/>` +
+      govde('#1f8a8a', `<path d="M42 71 L50 83 L58 71 Z" fill="#e8b996"/>`) +
+      kafa(0, '#f3c9a8', '#e0b08c') +
+      `<path d="M32.5 44 C32 27 41 21 51 21 C61 21 68.5 27 67.5 44 C64 34 57 29.5 49 30 C42 30.5 37 35 32.5 44Z" fill="#3b2417"/>
+       <path d="M49 30 C44 33 40 36.5 37 42 C38 35 41 31.5 45 29.5Z" fill="#2c1a10"/>
+       <circle cx="33.2" cy="53" r="1.9" fill="#e0b64a"/><circle cx="66.8" cy="53" r="1.9" fill="#e0b64a"/>` +
+      yuz({ kasRenk: '#2c1a10', dudak: '#c0504d', gulus: 3.6 }) +
+      `<path d="M41.6 43.3 l-1.8 -1.2M58.4 43.3 l1.8 -1.2" stroke="#23201f" stroke-width="1.1" stroke-linecap="round"/>`),
+
+    // Alberto – Oxyweld: kıvırcık siyah saç, bıyık, alnında kaynak gözlüğü, turuncu iş gömleği
+    alberto: svg('#fbe3cf',
+      govde('#d9621f', yaka('#b04c14') + `<rect x="26" y="86" width="10" height="7" rx="1.5" fill="#b04c14"/>`) +
+      kafa(0, '#e4b48c', '#cf9c74') +
+      `<g fill="#1f1a17"><circle cx="36" cy="34" r="6"/><circle cx="43" cy="27" r="6.5"/><circle cx="51" cy="25" r="7"/><circle cx="59" cy="27.5" r="6.5"/><circle cx="65" cy="34" r="6"/><circle cx="34" cy="41" r="4.5"/><circle cx="66.5" cy="41" r="4.5"/></g>
+       <rect x="34" y="30.5" width="32" height="3.2" fill="#3c3c3c"/>
+       <rect x="38" y="28" width="10" height="8" rx="3" fill="#2d5560" stroke="#3c3c3c" stroke-width="1.6"/>
+       <rect x="52" y="28" width="10" height="8" rx="3" fill="#2d5560" stroke="#3c3c3c" stroke-width="1.6"/>
+       <path d="M40 30.5 l3 0" stroke="#9fd3de" stroke-width="1.2" stroke-linecap="round"/><path d="M54 30.5 l3 0" stroke="#9fd3de" stroke-width="1.2" stroke-linecap="round"/>` +
+      yuz({ kas: 40.5, kasRenk: '#1f1a17', agizY: 57, gulus: 2.6 }) +
+      `<path d="M42.5 53.8 C45 51.2 48.5 51.6 50 53 C51.5 51.6 55 51.2 57.5 53.8 C55 55.2 52 54.8 50 54.2 C48 54.8 45 55.2 42.5 53.8Z" fill="#1f1a17"/>`),
+
+    // Önder – PLC ve otomasyon: kır saçlı, kısa kır sakallı, gözlüklü, mavi iş ceketi
+    onder: svg('#e1ebe4',
+      govde('#2f5f8f', yaka('#244b72') + `<rect x="60" y="82" width="12" height="3" rx="1.5" fill="#f0c419"/>`) +
+      kafa(0, '#eabf9c', '#d6a985') +
+      `<path d="M33.5 42 C32 30 37 23 44 22 C47 25 54 25 57 22 C64 23 69 30 67 42 C65.5 36 63.5 33 61 32 C59 30 41 30 39 32 C36.5 33 34.5 36 33.5 42Z" fill="#b9b6b1"/>
+       <path d="M34 47 C34.5 60 42 66.5 50 66.5 C58 66.5 65.5 60 66 47 C64 55 58 58.5 50 58.5 C42 58.5 36 55 34 47Z" fill="#a9a6a1"/>` +
+      yuz({ kasRenk: '#8d8a85', agizY: 55.5, gulus: 2.4 }) +
+      `<g fill="none" stroke="#2b2b2b" stroke-width="1.6"><rect x="38.5" y="41" width="11" height="8.5" rx="3"/><rect x="50.5" y="41" width="11" height="8.5" rx="3"/><path d="M49.5 44.5 h1M38.5 44 l-4.5 -1.2M61.5 44 l4.5 -1.2"/></g>`),
+
+    // Feyyaz – elektronik ve PCB: kıvırcık kahve saç, yuvarlak gözlük, yeşil kazak
+    feyyaz: svg('#e3f1dc',
+      govde('#3f7d3a', `<path d="M40 71 C44 76 56 76 60 71" fill="none" stroke="#2f6230" stroke-width="3"/><g stroke="#cfe6a5" stroke-width="1.3" fill="none"><path d="M30 90 h8 v-6 h6"/><circle cx="45.5" cy="84" r="1.5" fill="#cfe6a5"/><path d="M70 92 h-6 v-5"/><circle cx="64" cy="85.5" r="1.5" fill="#cfe6a5"/></g>`) +
+      kafa(0, '#d9a57c', '#c48f66') +
+      `<g fill="#6b4428"><circle cx="36.5" cy="36" r="5.5"/><circle cx="41" cy="28.5" r="6"/><circle cx="48.5" cy="24.5" r="6.5"/><circle cx="56.5" cy="25" r="6.5"/><circle cx="63" cy="29.5" r="6"/><circle cx="65.5" cy="37" r="5"/><circle cx="34" cy="42" r="3.6"/></g>` +
+      yuz({ kasRenk: '#4b2e1a', gulus: 3.8 }) +
+      `<g fill="none" stroke="#3a3a3a" stroke-width="1.6"><circle cx="44" cy="45" r="5.2"/><circle cx="56" cy="45" r="5.2"/><path d="M49.2 44.6 h1.6M38.8 44.2 l-4.4 -1M61.2 44.2 l4.4 -1"/></g>`),
+
+    // Akif – kaçak test ve gaz dolum: siyah kısa saç, dolgun siyah sakal, gri iş tulumu
+    akif: svg('#e6e3f3',
+      govde('#5d646d', `<path d="M38 74 L38 100 M62 74 L62 100" stroke="#474d55" stroke-width="4"/><circle cx="38" cy="86" r="2" fill="#c9ced4"/><circle cx="62" cy="86" r="2" fill="#c9ced4"/><path d="M44 71 C46 75 54 75 56 71" fill="#ededed"/>`) +
+      kafa(0, '#e2b38d', '#cc9b74') +
+      `<path d="M33 40 C32 26 41 21 50.5 21 C61 21 68.5 26 67.5 40 C66 34 63 31.5 59 31 C55 30.5 46 30.5 41 31 C37 31.5 34.5 34 33 40Z" fill="#1e1b19"/>
+       <path d="M33.4 44 C33.4 62 42 69 50 69 C58 69 66.6 62 66.6 44 C65 52 62 54 58 55.5 C55 52.5 45 52.5 42 55.5 C38 54 35 52 33.4 44Z" fill="#1e1b19"/>
+       <path d="M45 58 q5 2.6 10 0" stroke="#7a3a2f" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+      yuz({ kasRenk: '#1e1b19', agizYok: true })),
+
+    // Yusuf – özel makine imalatı: sarı baret, bıyık, esmer, haki iş gömleği
+    yusuf: svg('#f5ecd2',
+      govde('#6e6a3a', yaka('#575330') + `<path d="M28 90 h10 M30 94 h8" stroke="#575330" stroke-width="2"/><path d="M56 75 v25" stroke="#f0a32a" stroke-width="3"/><path d="M44 75 v25" stroke="#f0a32a" stroke-width="3"/>`) +
+      kafa(0, '#b97d55', '#a66d47') +
+      `<path d="M34.5 43 C34.5 39 36 37 38 36 L62 36 C64 37 65.5 39 65.5 43 C64 40 62 39.5 59 39.5 L41 39.5 C38 39.5 36 40 34.5 43Z" fill="#2a211c"/>
+       <path d="M31 36 C31 21 40 15 50 15 C60 15 69 21 69 36 Z" fill="#f2c230"/>
+       <path d="M27 37 C27 34.5 29 33.5 31 33.5 L69 33.5 C71 33.5 73 34.5 73 37 C73 38.5 71.5 39 69.5 39 L30.5 39 C28.5 39 27 38.5 27 37Z" fill="#e0ab1e"/>
+       <path d="M47 15.5 L47 33.5 M53 15.5 L53 33.5" stroke="#e0ab1e" stroke-width="2.2"/>` +
+      yuz({ kasRenk: '#2a211c', agizY: 57, gulus: 2.8 }) +
+      `<path d="M42 54.5 C44.5 51.5 48.5 51.8 50 53.4 C51.5 51.8 55.5 51.5 58 54.5 C56.5 55.8 53.5 55.6 50 54.6 C46.5 55.6 43.5 55.8 42 54.5Z" fill="#2a211c"/>`),
+
+    // İlkkan – yazılım: genç, dağınık kızıl-kahve saç, kulaklık, mor kapüşonlu
+    ilkkan: svg('#e8e2f6',
+      govde('#5b4b9a', `<path d="M33 74 C38 82 62 82 67 74 C64 72 61 71 58 71 C56 76 44 76 42 71 C39 71 36 72 33 74Z" fill="#4a3c82"/><path d="M45 80 L44 92 M55 80 L56 92" stroke="#ddd6f5" stroke-width="1.6" stroke-linecap="round"/>`) +
+      kafa(0, '#f4d0b4', '#e2b896') +
+      `<path d="M33 41 C30 24 41 18 51 18.5 C57 18.5 61 20 63 22 C66 21 70 24 68.5 31 C69 34 68 38 67 41 C65.5 35 62 31 58 30 C57 33 54 34.5 52 34 C52.5 32 52 31 51 30 C47 33.5 42 34 38 33.5 C36 35 34 38 33 41Z" fill="#8a4a26"/>` +
+      yuz({ kasRenk: '#6b381c', gulus: 4 }) +
+      `<path d="M30 46 C29 25 39 15.5 50 15.5 C61 15.5 71 25 70 46" fill="none" stroke="#2e2e38" stroke-width="3.2" stroke-linecap="round"/>
+       <rect x="26" y="41" width="8" height="13" rx="3.5" fill="#2e2e38"/><rect x="66" y="41" width="8" height="13" rx="3.5" fill="#2e2e38"/>
+       <rect x="27.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/><rect x="69.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/>`)
+  };
+})();
+const aiFoto = a => AI_FOTO[a.kod] || a.ikon;
 const AI = { veri: null, zaman: 0, sekme: 'agentlar', agent: 'tumu', gDurum: 'aktif', pDurum: 'oneri', arama: '', yukleniyor: null };
 const AI_GDURUM = { 'Bekliyor': ['', '⏳'], 'Çalışıyor': ['uyari', '⚙️'], 'Soru Var': ['tehlike', '❓'], 'Tamamlandı': ['ok', '✅'], 'Hata': ['tehlike', '⚠️'], 'İptal': ['pasif', '✕'] };
 const AI_PDURUM_SINIF = { 'AI Önerisi': 'ai-yeni', 'Onay Bekliyor': 'uyari', 'Gönderildi': 'ok', 'Yanıt Geldi': 'ok', 'Toplantı': 'ok', 'Teklif': 'ok',
@@ -6515,7 +6613,7 @@ function aiAgentlarCiz(kutu) {
   }
   kutu.innerHTML = `<div class="ai-grid">${l.map(a => `
     <section class="kart ai-kart ${a.aktif ? '' : 'yakinda'}">
-      <div class="ai-kart-bas"><span class="ai-ikon">${a.ikon}</span>
+      <div class="ai-kart-bas"><span class="ai-ikon ai-foto">${aiFoto(a)}</span>
         <div class="ai-kart-ad"><b>${esc(a.ad)}</b><small>${esc(a.uzmanlik)}</small></div>
         <span class="rozet ${a.aktif ? 'ok' : 'pasif'}">${a.aktif ? 'Aktif' : 'Yakında'}</span></div>
       ${a.aktif ? `
@@ -6557,7 +6655,7 @@ function aiGorevSatirlar() {
     const a = aiAgentBul(g.Agent);
     const alt = g.Durum === 'Soru Var' ? 'Soru: ' + g.Soru : g.Durum === 'Tamamlandı' && g.SonucOzeti ? g.SonucOzeti : g.Gorev;
     return `<div class="m-satir" onclick="git('ai/g.${g.Id}')">
-      <span class="av ai-av">${a.ikon}</span>
+      <span class="av ai-av ai-foto">${aiFoto(a)}</span>
       <span class="ms-ic"><span class="ms-ad">${esc(g.No)} · ${esc(a.ad)}${g.Oncelik === 'Yüksek' ? ' ⚡' : ''}</span><span class="ms-alt">${esc(alt)}</span></span>
       <span class="ms-tel">${tarihKisa(g.Olusturma)}</span>${aiGRozet(g.Durum)}<span class="ok-ic">›</span></div>`;
   }).join('') : '<div class="bos"><h3>Sonuç yok</h3></div>';
@@ -6572,7 +6670,7 @@ function aiGorevDetay(ic, id) {
   const iptal = tam && ['Bekliyor', 'Çalışıyor', 'Soru Var', 'Hata'].includes(g.Durum);
   const yeniden = tam && ['Hata', 'İptal'].includes(g.Durum);
   ic.innerHTML = geri + `
-    <div class="d-bas"><span class="av buyuk ai-av">${a.ikon}</span>
+    <div class="d-bas"><span class="av buyuk ai-av ai-foto">${aiFoto(a)}</span>
       <div class="d-bas-ic"><h2>${esc(g.No)}</h2>
         <div class="d-rozetler">${aiGRozet(g.Durum)}<span class="rozet pasif">${esc(a.ad)}</span>${g.Oncelik === 'Yüksek' ? '<span class="rozet tehlike">⚡ Öncelikli</span>' : ''}${tam ? '' : '<span class="rozet uyari">👁 Sadece görüntüleme</span>'}</div></div>
       ${iptal || yeniden ? `<div class="d-bas-sag">
