@@ -6425,14 +6425,14 @@ function toast(mesaj, hata) {
 // tablolarına yazarlar. Bu sayfa iki tabloyu her açılışta sunucudan taze okur (ai.veri).
 // Yetki: Locus AI sayfa yetkisi + agent bazında yetki (sunucu ikisinin düşüğünü uygular).
 const AI_AGENTLAR = [ // sunucudaki AGENTLAR ile aynı olmalı (Yönetim ekranındaki yetki listesi için)
-  { kod: 'ege', ad: 'Ege', uzmanlik: 'Genel Koordinatör', ikon: '🧭', aktif: false },
+  { kod: 'ege', ad: 'Ege', uzmanlik: 'Genel Koordinatör', ikon: '🧭', aktif: true },
   { kod: 'aleyna', ad: 'Aleyna', uzmanlik: 'Müşteri Bulma ve Analiz', ikon: '🔎', aktif: true },
   { kod: 'alberto', ad: 'Alberto', uzmanlik: 'Oxyweld', ikon: '🔥', aktif: true },
-  { kod: 'onder', ad: 'Önder', uzmanlik: 'PLC ve Otomasyon', ikon: '⚙️', aktif: false },
+  { kod: 'onder', ad: 'Önder', uzmanlik: 'PLC ve Otomasyon', ikon: '⚙️', aktif: true },
   { kod: 'feyyaz', ad: 'Feyyaz', uzmanlik: 'Elektronik ve PCB', ikon: '🔌', aktif: true },
-  { kod: 'akif', ad: 'Akif', uzmanlik: 'Kaçak Test ve Gaz Dolum', ikon: '💨', aktif: false },
-  { kod: 'yusuf', ad: 'Yusuf', uzmanlik: 'Özel Makine İmalatı', ikon: '🏭', aktif: false },
-  { kod: 'ilkkan', ad: 'İlkkan', uzmanlik: 'Yazılım', ikon: '💻', aktif: false }
+  { kod: 'akif', ad: 'Akif', uzmanlik: 'Kaçak Test ve Gaz Dolum', ikon: '💨', aktif: true },
+  { kod: 'yusuf', ad: 'Yusuf', uzmanlik: 'Özel Makine İmalatı', ikon: '🏭', aktif: true },
+  { kod: 'ilkkan', ad: 'İlkkan', uzmanlik: 'Yazılım', ikon: '💻', aktif: true }
 ];
 // Locus AI agent portreleri (özgün çizim, inline SVG)
 const AI_FOTO = (() => {
@@ -6536,7 +6536,13 @@ const AI_PDURUM_SINIF = { 'AI Önerisi': 'ai-yeni', 'Onay Bekliyor': 'uyari', 'G
 const AI_POT_KAPALI = ['Uygun Değil', 'Ret / İletişim İstemiyor', 'Müşteriye Aktarıldı'];
 const AI_ORNEK = {
   aleyna: 'Örn: Bursa NOSAB firmalarını tara; seri makine üreticilerini kart / pano adayı olarak analiz et ve en iyi 10 tanesini öner.',
-  alberto: 'Örn: Oxyweld için ısı eşanjörü üreticilerini araştır; Türkçe arama terimlerini analiz et, uygun sektörleri bana sor.'
+  alberto: 'Örn: Oxyweld için ısı eşanjörü üreticilerini araştır; Türkçe arama terimlerini analiz et, uygun sektörleri bana sor.',
+  ege: 'Örn: Güldem\'e kart, pano ve kaçak test için ortak bir teklif hazırlığı yap; işi uzmanlara paylaştır, sonuçları tek raporda topla.',
+  feyyaz: 'Örn: 230 V girişli, 4 röle, 3 NTC, RS-485 ve WiFi\'lı kontrol kartı, yılda 2000 adet: malzeme listesi ve maliyet ön analizi çıkar.',
+  onder: 'Örn: Barmak\'ın ekmek hatları için otomasyon ihtiyacını analiz et; görüşme öncesi keşif soru listesi ve ana donanım önerisi hazırla.',
+  akif: 'Örn: Güldem\'in chiller üretimi için kaçak test ve gaz dolum ihtiyacını analiz et; helyum mu diferansiyel basınç mı uygun, Polo makinesi uyar mı?',
+  yusuf: 'Örn: COPA ısı pompası hattı için özel makine / test istasyonu fırsatlarını çıkar; en uygun 2 fikir için ön kapsam hazırla.',
+  ilkkan: 'Örn: Makine veri kutusu için RS-485/Modbus okuyup mail atan yazılım mimarisini öner; kullanılacak kütüphaneleri karşılaştır.'
 };
 const aiListe = a => ((AI.veri || {})[a]) || [];
 const aiAgentBul = kod => aiListe('agentlar').find(a => a.kod === kod) || AI_AGENTLAR.find(a => a.kod === kod) || { kod, ad: kod, ikon: '🤖' };
@@ -6730,6 +6736,15 @@ function aiGorevForm(agent) {
      <button class="btn" type="button" id="agKaydet" onclick="aiGorevKaydet()">Görevi Ver</button>`);
   setTimeout(() => $('agGorev').focus(), 50);
 }
+const AI_UZMAN_SABLON = {
+  feyyaz: p => `${p.Ad} için kart analizi yap: ürün aileleri, tahmini kart mimarisi (ekran, haberleşme, güç, sensörler), Locus'un giriş noktaları ve görüşmede sorulacak teknik sorular. (Potansiyel kayıt: ${p.Id})`
+};
+function aiUzmanaSor(id, kod) {
+  const p = aiPotBul(id), sablon = AI_UZMAN_SABLON[kod];
+  if (!p || !sablon) return;
+  aiGorevForm(kod);
+  setTimeout(() => { const t = $('agGorev'); if (t && $('agAgent').value === kod) { t.value = sablon(p); t.focus(); } }, 60);
+}
 async function aiGorevKaydet() {
   const gorev = $('agGorev').value.trim();
   if (gorev.length < 10) return ($('mHata').textContent = 'Görevi biraz daha ayrıntılı yaz (en az 10 karakter).');
@@ -6789,12 +6804,14 @@ function aiPotDetay(ic, id) {
   const alan = (et, deger) => `<div><div class="de">${et}</div>${deger || '—'}</div>`;
   const aktarBtn = tam && !p.AktarilanMusteriId && yetki('musteriler') === 'tam';
   const kartBtn = p.AktarilanMusteriId && yetki('musteriler') !== 'yok';
+  const fey = aiListe('agentlar').find(x => x.kod === 'feyyaz' && x.aktif && x.yetki === 'tam');
+  const feyBtn = fey ? `<button class="btn ikincil" type="button" onclick="aiUzmanaSor('${p.Id}','feyyaz')">🔌 Feyyaz'a kart analizi</button>` : '';
   const iysUyari = p.IYSKontrol === 'Ret Var' ? `<div class="uyari-kutu">⛔ Bu firma İYS'de ticari ileti almayı reddetmiş; e-posta gönderilemez.</div>` : '';
   ic.innerHTML = geri + `
     <div class="d-bas"><span class="av buyuk">${esc(basHarf(p.Ad || '?'))}</span>
       <div class="d-bas-ic"><h2>${esc(p.Ad)}</h2>
         <div class="d-rozetler">${aiPRozet(p.Durum)}${p.Puan ? `<span class="rozet ai-puan">Puan ${esc(p.Puan)}/10</span>` : ''}<span class="rozet pasif">${a.ikon} ${esc(a.ad)} buldu</span>${tam ? '' : '<span class="rozet uyari">👁 Sadece görüntüleme</span>'}</div></div>
-      ${aktarBtn || kartBtn ? `<div class="d-bas-sag">${aktarBtn ? `<button class="btn ikincil" type="button" onclick="aiMusteriyeAktarOnay('${p.Id}')">➜ Müşterilere Aktar</button>` : ''}
+      ${aktarBtn || kartBtn || feyBtn ? `<div class="d-bas-sag">${feyBtn}${aktarBtn ? `<button class="btn ikincil" type="button" onclick="aiMusteriyeAktarOnay('${p.Id}')">➜ Müşterilere Aktar</button>` : ''}
         ${kartBtn ? `<button class="btn ikincil" type="button" onclick="git('musteriler/${p.AktarilanMusteriId}')">Müşteri kartını aç</button>` : ''}</div>` : ''}
     </div>
     ${String(p.Dogrulama || '').indexOf('UYUŞMAZLIK') === 0 ? `<div class="uyari-kutu">⚠️ ${esc(p.Dogrulama)}</div>` : ''}${iysUyari}
