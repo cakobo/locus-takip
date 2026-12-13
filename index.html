@@ -6432,7 +6432,8 @@ const AI_AGENTLAR = [ // sunucudaki AGENTLAR ile aynı olmalı (Yönetim ekranı
   { kod: 'feyyaz', ad: 'Feyyaz', uzmanlik: 'Elektronik ve PCB', ikon: '🔌', aktif: true },
   { kod: 'akif', ad: 'Akif', uzmanlik: 'Kaçak Test ve Gaz Dolum', ikon: '💨', aktif: true },
   { kod: 'yusuf', ad: 'Yusuf', uzmanlik: 'Özel Makine İmalatı', ikon: '🏭', aktif: true },
-  { kod: 'ilkkan', ad: 'İlkkan', uzmanlik: 'Yazılım', ikon: '💻', aktif: true }
+  { kod: 'ilkkan', ad: 'İlkkan', uzmanlik: 'Yazılım', ikon: '💻', aktif: true },
+  { kod: 'yasemin', ad: 'Yasemin', uzmanlik: 'Sekreter', ikon: '📅', aktif: true }
 ];
 // Locus AI agent portreleri (özgün çizim, inline SVG)
 const AI_FOTO = (() => {
@@ -6525,7 +6526,19 @@ const AI_FOTO = (() => {
       yuz({ kasRenk: '#6b381c', gulus: 4 }) +
       `<path d="M30 46 C29 25 39 15.5 50 15.5 C61 15.5 71 25 70 46" fill="none" stroke="#2e2e38" stroke-width="3.2" stroke-linecap="round"/>
        <rect x="26" y="41" width="8" height="13" rx="3.5" fill="#2e2e38"/><rect x="66" y="41" width="8" height="13" rx="3.5" fill="#2e2e38"/>
-       <rect x="27.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/><rect x="69.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/>`)
+       <rect x="27.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/><rect x="69.5" y="43" width="3" height="9" rx="1.5" fill="#e04f6a"/>`),
+
+    // Yasemin – sekreter: topuz kumral saç, inci küpe, bordo ceket, beyaz bluz
+    yasemin: svg('#f4e4dc',
+      govde('#8e2f45', `<path d="M42 71 L50 81 L58 71 Z" fill="#f7f2ee"/><path d="M42 71 L50 84 L38 100 L31 100 Z M58 71 L50 84 L62 100 L69 100 Z" fill="#74243a"/><circle cx="50" cy="90" r="1.4" fill="#f0d9a8"/>`) +
+      `<circle cx="50" cy="19" r="8.5" fill="#7a4126"/><path d="M44 21 q6 -3 12 0" stroke="#5e2f1a" stroke-width="1.2" fill="none"/>` +
+      kafa(0, '#efc2a0', '#dcab86') +
+      `<path d="M33 42 C31.5 28 40 22.5 50 22.5 C60 22.5 68.5 28 67 42 C65 35 60 31 53 30.5 C47 31.5 40 33 35.5 38 C34.3 39.3 33.6 40.6 33 42Z" fill="#7a4126"/>
+       <path d="M33 42 C33 47 33.5 51 35 54 C34 49 34 45 35.5 40Z M67 42 C67 47 66.5 51 65 54 C66 49 66 45 64.5 40Z" fill="#7a4126"/>
+       <circle cx="33.2" cy="53" r="2" fill="#fbf6ef" stroke="#e6dccf" stroke-width=".6"/><circle cx="66.8" cy="53" r="2" fill="#fbf6ef" stroke="#e6dccf" stroke-width=".6"/>` +
+      yuz({ kasRenk: '#5e2f1a', dudak: '#b5434f', gulus: 3.4 }) +
+      `<path d="M41.6 43.3 l-1.8 -1.2M58.4 43.3 l1.8 -1.2" stroke="#23201f" stroke-width="1.1" stroke-linecap="round"/>
+       <g fill="none" stroke="#6b4a3a" stroke-width="1.2"><rect x="38.8" y="41.6" width="10.4" height="7.4" rx="3.2"/><rect x="50.8" y="41.6" width="10.4" height="7.4" rx="3.2"/><path d="M49.2 44.6 h1.6"/></g>`)
   };
 })();
 const aiFoto = a => AI_FOTO[a.kod] || a.ikon;
@@ -6542,7 +6555,8 @@ const AI_ORNEK = {
   onder: 'Örn: Barmak\'ın ekmek hatları için otomasyon ihtiyacını analiz et; görüşme öncesi keşif soru listesi ve ana donanım önerisi hazırla.',
   akif: 'Örn: Güldem\'in chiller üretimi için kaçak test ve gaz dolum ihtiyacını analiz et; helyum mu diferansiyel basınç mı uygun, Polo makinesi uyar mı?',
   yusuf: 'Örn: COPA ısı pompası hattı için özel makine / test istasyonu fırsatlarını çıkar; en uygun 2 fikir için ön kapsam hazırla.',
-  ilkkan: 'Örn: Makine veri kutusu için RS-485/Modbus okuyup mail atan yazılım mimarisini öner; kullanılacak kütüphaneleri karşılaştır.'
+  ilkkan: 'Örn: Makine veri kutusu için RS-485/Modbus okuyup mail atan yazılım mimarisini öner; kullanılacak kütüphaneleri karşılaştır.',
+  yasemin: 'Örn: Perşembe 14:00\'te Mastaş ile toplantı ekle, yer: NOSAB.  /  Yarın 10:30\'da İnanç numune durumunu sormayı hatırlat.'
 };
 const aiListe = a => ((AI.veri || {})[a]) || [];
 const aiAgentBul = kod => aiListe('agentlar').find(a => a.kod === kod) || AI_AGENTLAR.find(a => a.kod === kod) || { kod, ad: kod, ikon: '🤖' };
