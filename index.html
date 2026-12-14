@@ -875,6 +875,15 @@ a.btn{text-decoration:none}
 .ai-metin{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
 .panel > .de{font-size:13px;color:var(--mute);margin-bottom:3px}
 .ai-soru{border-color:var(--danger)}
+.ai-hafiza{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ai-h-kart{padding:16px;display:flex;flex-direction:column;gap:10px}
+.ai-h-bas{display:flex;align-items:center;gap:10px}
+.ai-h-ad{flex:1;min-width:0}
+.ai-h-ad b{display:block;font-size:16px}
+.ai-h-ad small{display:block;font-size:13px;color:var(--mute)}
+.ai-h-kaynak{font-size:12px;margin:0;overflow-wrap:anywhere}
+.ai-h-dugme{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:600px){.ai-hafiza{grid-template-columns:1fr}.ai-sekmeler{gap:0}.ai-sekmeler button{padding:10px 10px}}
 .ai-mail-btn{display:flex;gap:10px;flex-wrap:wrap}
 .rozet.ai-puan{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600}
 .rozet.ai-yeni{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
@@ -6548,7 +6557,7 @@ const AI_FOTO = (() => {
   };
 })();
 const aiFoto = a => AI_FOTO[a.kod] || a.ikon;
-const AI = { veri: null, zaman: 0, sekme: 'agentlar', agent: 'tumu', gDurum: 'aktif', pDurum: 'oneri', arama: '', yukleniyor: null };
+const AI = { veri: null, zaman: 0, sekme: 'agentlar', agent: 'tumu', gDurum: 'aktif', pDurum: 'oneri', hDurum: 'oneri', arama: '', yukleniyor: null };
 const AI_GDURUM = { 'Bekliyor': ['', '⏳'], 'Çalışıyor': ['uyari', '⚙️'], 'Soru Var': ['tehlike', '❓'], 'Tamamlandı': ['ok', '✅'], 'Hata': ['tehlike', '⚠️'], 'İptal': ['pasif', '✕'] };
 const AI_PDURUM_SINIF = { 'AI Önerisi': 'ai-yeni', 'Onay Bekliyor': 'uyari', 'Gönderildi': 'ok', 'Yanıt Geldi': 'ok', 'Toplantı': 'ok', 'Teklif': 'ok',
   'Müşteriye Aktarıldı': 'ok', 'Uygun Değil': 'pasif', 'Ret / İletişim İstemiyor': 'tehlike' };
@@ -6608,12 +6617,14 @@ function aiAnaCiz() {
     (verebilir ? `<button class="btn" type="button" onclick="aiGorevForm()">+ Görev Ver</button>` : '');
   const soru = aiListe('gorevler').filter(g => g.Durum === 'Soru Var').length;
   const oneri = aiListe('potansiyeller').filter(p => p.Durum === 'AI Önerisi').length;
+  const hOneri = aiListe('hafiza').filter(h => h.Durum === 'Öneri').length;
   const sekmeler = [['agentlar', 'Agent\'lar', ''], ['gorevler', 'Görevler', soru ? `<span class="sekme-say kirmizi">${soru}</span>` : ''],
-                    ['potansiyel', '<span class="uzun">Potansiyel Müşteriler</span><span class="kisa">Potansiyel</span>', oneri ? `<span class="sekme-say">${oneri}</span>` : '']];
+                    ['potansiyel', '<span class="uzun">Potansiyel Müşteriler</span><span class="kisa">Potansiyel</span>', oneri ? `<span class="sekme-say">${oneri}</span>` : ''],
+                    ['hafiza', '<span class="uzun">🧠 </span>Hafıza', hOneri ? `<span class="sekme-say">${hOneri}</span>` : '']];
   ic.innerHTML = sayfaBasHTML(s, y, sag) + `
-    <div class="sekmeler" role="tablist">${sekmeler.map(([k, a, say]) => `<button type="button" role="tab" class="${AI.sekme === k ? 'on' : ''}" onclick="aiSekme('${k}')">${a}${say}</button>`).join('')}</div>
+    <div class="sekmeler ai-sekmeler" role="tablist">${sekmeler.map(([k, a, say]) => `<button type="button" role="tab" class="${AI.sekme === k ? 'on' : ''}" onclick="aiSekme('${k}')">${a}${say}</button>`).join('')}</div>
     <div id="aiIcerik"></div>`;
-  ({ agentlar: aiAgentlarCiz, gorevler: aiGorevlerCiz, potansiyel: aiPotCiz }[AI.sekme] || aiAgentlarCiz)($('aiIcerik'));
+  ({ agentlar: aiAgentlarCiz, gorevler: aiGorevlerCiz, potansiyel: aiPotCiz, hafiza: aiHafizaCiz }[AI.sekme] || aiAgentlarCiz)($('aiIcerik'));
 }
 function aiSekme(k) { AI.sekme = k; AI.arama = ''; aiAnaCiz(); }
 function aiFiltre(sekme, agent, durum) {
@@ -6717,6 +6728,12 @@ function aiGorevDetay(ic, id) {
       </div></section>
     ${g.SonucOzeti ? `<section class="kart panel"><h3 class="panel-bas">Sonuç</h3><p class="ai-metin">${esc(g.SonucOzeti)}</p></section>` : ''}
     ${g.Cevap ? `<section class="kart panel"><h3 class="panel-bas">Verilen cevaplar</h3><p class="ai-metin">${esc(g.Cevap)}</p></section>` : ''}
+    ${['Tamamlandı', 'Hata'].includes(g.Durum) && (tam || g.Geribildirim) ? `<section class="kart panel"><h3 class="panel-bas">💬 Geribildirim</h3>
+      ${g.Geribildirim ? `<p class="ai-metin">${esc(g.Geribildirim)}</p>` : ''}
+      ${tam ? `<label class="et" for="aiGeri" style="margin-top:${g.Geribildirim ? 14 : 0}px">${g.Geribildirim ? 'Yeni geribildirim ekle' : 'Sonuç nasıldı?'}</label>
+        <textarea class="girdi alan" id="aiGeri" placeholder="Ne iyiydi, ne eksikti? Kalıcı bir kural varsa açıkça yaz: &quot;Bundan sonra 20 kişiden küçük firmaları ekleme.&quot;"></textarea>
+        <button class="btn" type="button" id="aiGeriBtn" onclick="aiGeribildirim('${g.Id}')">Geribildirimi Gönder</button>
+        <p class="bilgi-not" style="margin:10px 0 0">${esc(a.ad)} bir sonraki turda okur. Açıkça yazdığın kurallar hafızasına onaylı girer; kendi çıkardığı dersler Hafıza sekmesinde onayını bekler.</p>` : ''}</section>` : ''}
     ${ilgili.length ? `<section class="kart"><h3 class="panel-bas" style="padding:18px 18px 4px;margin:0">Bulunan firmalar (${ilgili.length})</h3>${ilgili.map(aiPotSatirHTML).join('')}</section>` : ''}
     ${g.Durum === 'Bekliyor' ? '<p class="bilgi-not" style="margin-top:14px">Agent\'lar hafta içi 08:00–19:00 arasında saatte bir görev alır.</p>' : ''}`;
 }
@@ -6738,6 +6755,105 @@ async function aiGorevIslem(islem, id, soru) {
   if (soru && !confirm(soru)) return;
   try { aiGorevYerine(await api(islem, { id })); toast('Görev güncellendi.'); rotaUygula(); }
   catch (e) { toast(e.message, true); }
+}
+
+async function aiGeribildirim(id) {
+  const m = $('aiGeri').value.trim();
+  if (m.length < 3) return toast('Önce geribildirimini yaz.', true);
+  const b = $('aiGeriBtn'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+  try { aiGorevYerine(await api('ai.gorevGeribildirim', { id, metin: m })); toast('Geribildirim iletildi.'); $('aiGeri').blur(); rotaUygula(); }
+  catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Geribildirimi Gönder'; }
+}
+
+// ---------- Hafıza ----------
+const AI_HDURUM = { 'Öneri': 'uyari', 'Onaylı': 'ok', 'Reddedildi': 'tehlike', 'Arşiv': 'pasif' };
+const aiHepsiMi = () => !!(D.kul && D.kul.rol === 'yonetici');
+const aiHafizaTam = kod => kod === 'hepsi' ? aiHepsiMi() : aiTam(kod);
+const aiHafizaAgent = kod => kod === 'hepsi' ? { kod: 'hepsi', ad: 'Bütün agent\'lar', ikon: '👥' } : aiAgentBul(kod);
+function aiHafizaCiz(kutu) {
+  const ag = aiListe('agentlar').filter(a => a.aktif);
+  const ekleyebilir = ag.some(a => a.yetki === 'tam') || aiHepsiMi();
+  kutu.innerHTML = `<div class="arac">
+    <select class="girdi ai-sec" aria-label="Agent" onchange="AI.agent=this.value;aiHafizaSatirlar()"><option value="tumu">Tüm agent'lar</option>${aiHepsiMi() ? `<option value="hepsi" ${AI.agent === 'hepsi' ? 'selected' : ''}>👥 Bütün agent'lar için</option>` : ''}${ag.map(a => `<option value="${a.kod}" ${AI.agent === a.kod ? 'selected' : ''}>${a.ikon} ${esc(a.ad)}</option>`).join('')}</select>
+    <div class="cips">${[['oneri', '<span class="uzun">Onay bekleyen</span><span class="kisa">Bekleyen</span>'], ['onayli', 'Onaylı'], ['diger', 'Arşiv/Ret'], ['tumu', 'Tümü']].map(([k, a]) => `<button type="button" data-h="${k}" onclick="AI.hDurum='${k}';aiHafizaSatirlar()">${a}</button>`).join('')}</div>
+    ${ekleyebilir ? `<button class="btn" type="button" onclick="aiHafizaForm()">+ Kural Ekle</button>` : ''}</div>
+    <div class="sayac" id="aiSayac"></div><div id="aiListe"></div>
+    <p class="bilgi-not" style="margin-top:14px">Agent'lar işe başlamadan önce yalnızca <b>Onaylı</b> kuralları okur. Kendi çıkardıkları dersler "Öneri" olarak gelir; sen onaylamadan uygulanmaz. Ege her pazartesi bekleyenleri özetler.</p>`;
+  aiHafizaSatirlar();
+}
+function aiHafizaSatirlar() {
+  const kutu = $('aiListe'); if (!kutu) return;
+  document.querySelectorAll('#aiIcerik .cips [data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === AI.hDurum));
+  const tum = aiListe('hafiza');
+  const f = { oneri: h => h.Durum === 'Öneri', onayli: h => h.Durum === 'Onaylı', diger: h => ['Reddedildi', 'Arşiv'].includes(h.Durum) }[AI.hDurum] || (() => true);
+  const l = tum.filter(h => (AI.agent === 'tumu' || h.Agent === AI.agent) && f(h));
+  $('aiSayac').textContent = `${l.length} kayıt`;
+  if (!tum.length) {
+    kutu.innerHTML = `<div class="kart bos"><div class="b-ikon">🧠</div><h3>Hafıza henüz boş</h3><p>Görevlere geribildirim yazdıkça ya da "+ Kural Ekle" ile şirket kurallarını girdikçe agent'lar öğrenir.</p></div>`;
+    return;
+  }
+  kutu.innerHTML = l.length ? `<div class="ai-hafiza">${l.map(aiHafizaKartHTML).join('')}</div>` : '<div class="kart bos"><h3>Bu filtrede kayıt yok</h3></div>';
+}
+function aiHafizaKartHTML(h) {
+  const a = aiHafizaAgent(h.Agent), tam = aiHafizaTam(h.Agent);
+  const btn = (d, et, sinif) => `<button class="btn kucuk ${sinif || 'ikincil'}" type="button" onclick="aiHafizaIslem('${h.Id}','${d}')">${et}</button>`;
+  const dugmeler = !tam ? '' : h.Durum === 'Öneri' ? btn('Onaylı', '✓ Onayla', ' ') + btn('duzenle', '✎ Düzenleyip onayla') + btn('Reddedildi', '✕ Reddet')
+    : h.Durum === 'Onaylı' ? btn('duzenle', '✎ Düzenle') + btn('Arşiv', 'Arşivle') : btn('Onaylı', '↺ Yeniden onayla');
+  return `<section class="kart ai-h-kart">
+    <div class="ai-h-bas"><span class="av ai-av ai-foto">${aiFoto(a)}</span>
+      <div class="ai-h-ad"><b>${esc(h.Konu || '—')}</b><small>${esc(a.ad)} · ${esc(h.Tur || 'Kural')}</small></div>
+      <span class="rozet ${AI_HDURUM[h.Durum] || ''}">${esc(h.Durum || '—')}</span></div>
+    <p class="ai-metin" style="margin:0">${esc(h.Ogrenim)}</p>
+    <p class="soluk ai-h-kaynak">${esc(h.Kaynak || '')}${h.Onaylayan ? ` · onay: @${esc(h.Onaylayan)}` : ''} · ${tarihKisa(h.OnayTarihi || h.Olusturma)}</p>
+    ${dugmeler ? `<div class="ai-h-dugme">${dugmeler}</div>` : ''}</section>`;
+}
+function aiHafizaYerine(h) {
+  if (!AI.veri) return;
+  const l = AI.veri.hafiza || (AI.veri.hafiza = []), i = l.findIndex(x => x.Id === h.Id);
+  if (i >= 0) l[i] = h; else l.unshift(h);
+  ls.koy('locus_c_ai', AI.veri);
+}
+async function aiHafizaIslem(id, durum) {
+  if (durum === 'duzenle') return aiHafizaForm(id);
+  if (durum === 'Reddedildi' && !confirm('Bu öneri reddedilsin mi?')) return;
+  try { aiHafizaYerine(await api('ai.hafizaGuncelle', { id, Durum: durum })); toast(durum === 'Onaylı' ? 'Onaylandı; agent bir sonraki turda uygular.' : 'Güncellendi.'); aiAnaCiz(); }
+  catch (e) { toast(e.message, true); }
+}
+function aiHafizaForm(id) {
+  const h = id ? aiListe('hafiza').find(x => x.Id === id) : null;
+  const ag = aiListe('agentlar').filter(a => a.aktif && a.yetki === 'tam');
+  const secenek = (aiHepsiMi() ? [{ kod: 'hepsi', ikon: '👥', ad: 'Bütün agent\'lar' }] : []).concat(ag);
+  if (!h && !secenek.length) return toast('Kural ekleyebileceğin agent yok.', true);
+  const sec = h ? h.Agent : (AI.agent !== 'tumu' && secenek.some(a => a.kod === AI.agent) ? AI.agent : (ag[0] || secenek[0]).kod);
+  const turler = ((AI.veri || {}).durumlar || {}).hafizaTur || ['Kural', 'Tercih', 'Şirket bilgisi', 'Hata dersi'];
+  modalAc(h ? (h.Durum === 'Öneri' ? 'Öneriyi Düzenle ve Onayla' : 'Kuralı Düzenle') : 'Yeni Kural', `
+    ${h ? `<p class="soluk" style="margin:0 0 6px">${esc(aiHafizaAgent(h.Agent).ad)} · ${esc(h.Tur || 'Kural')}</p>` : `
+    <label class="et" for="hfAgent">Kimin için</label>
+    <select class="girdi" id="hfAgent">${secenek.map(a => `<option value="${a.kod}" ${a.kod === sec ? 'selected' : ''}>${a.ikon} ${esc(a.ad)}</option>`).join('')}</select>
+    <label class="et" for="hfTur">Tür</label>
+    <select class="girdi" id="hfTur">${turler.map(t => `<option>${esc(t)}</option>`).join('')}</select>`}
+    <label class="et" for="hfKonu">Konu (2-4 kelime)</label>
+    <input class="girdi" id="hfKonu" maxlength="80" value="${esc(h ? h.Konu : '')}" placeholder="ör. Firma büyüklüğü">
+    <label class="et" for="hfKural">Kural</label>
+    <textarea class="girdi alan" id="hfKural" maxlength="600" placeholder="Tek, net cümle: &quot;20 kişiden küçük firmaları potansiyel listeye ekleme.&quot;">${esc(h ? h.Ogrenim : '')}</textarea>
+    <p class="bilgi-not" style="margin:0">Kural kaydedildiği anda onaylı olur ve agent bir sonraki turda uygular. Kişisel bilgi, şifre veya fiyat yazma.</p>
+    <div class="hata-kutu" id="mHata"></div>`,
+    `<button class="btn ikincil" type="button" onclick="modalKapat()">Vazgeç</button>
+     <button class="btn" type="button" id="hfKaydet" onclick="aiHafizaKaydet(${h ? `'${h.Id}'` : ''})">${h ? 'Kaydet ve Onayla' : 'Kuralı Ekle'}</button>`);
+  setTimeout(() => $(h ? 'hfKural' : 'hfKonu').focus(), 50);
+}
+async function aiHafizaKaydet(id) {
+  const konu = $('hfKonu').value.trim(), kural = $('hfKural').value.trim();
+  if (konu.length < 2) return ($('mHata').textContent = 'Konu yaz.');
+  if (kural.length < 10) return ($('mHata').textContent = 'Kuralı biraz daha açık yaz (en az 10 karakter).');
+  const b = $('hfKaydet'); b.disabled = true; b.textContent = 'Kaydediliyor…';
+  try {
+    const h = id ? await api('ai.hafizaGuncelle', { id, Durum: 'Onaylı', Konu: konu, Ogrenim: kural })
+                 : await api('ai.hafizaEkle', { Agent: $('hfAgent').value, Tur: $('hfTur').value, Konu: konu, Ogrenim: kural });
+    aiHafizaYerine(h); modalKapat(); toast('Kural kaydedildi.');
+    AI.sekme = 'hafiza'; if (!id) AI.hDurum = 'onayli';
+    if (D.aktif === 'ai' && !D.param) aiAnaCiz(); else git('ai');
+  } catch (e) { $('mHata').textContent = e.message; b.disabled = false; b.textContent = id ? 'Kaydet ve Onayla' : 'Kuralı Ekle'; }
 }
 
 function aiGorevForm(agent) {
